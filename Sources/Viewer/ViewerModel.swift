@@ -5,6 +5,30 @@ import ViewerCore
 
 enum DisplayMode: String, CaseIterable { case photo, grid }
 
+enum ViewerBackground: String, CaseIterable {
+    case white, lightGray, mediumGray, black
+
+    var title: String {
+        switch self {
+        case .white: "White"
+        case .lightGray: "Light Gray"
+        case .mediumGray: "Medium Gray"
+        case .black: "Black"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .white: Color(white: 1)
+        case .lightGray: Color(white: 0.9)
+        case .mediumGray: Color(white: 0.5)
+        case .black: Color(white: 0)
+        }
+    }
+
+    var colorScheme: ColorScheme { self == .black ? .dark : .light }
+}
+
 struct ViewerAlert: Identifiable {
     let id = UUID()
     let title: String
@@ -36,6 +60,9 @@ final class ViewerModel: ObservableObject {
     @Published var showsFilmstrip = true {
         didSet { UserDefaults.standard.set(showsFilmstrip, forKey: "showsFilmstrip") }
     }
+    @Published var viewerBackground: ViewerBackground = .white {
+        didSet { UserDefaults.standard.set(viewerBackground.rawValue, forKey: "viewerBackground") }
+    }
     @Published var notice: String?
     @Published var alert: ViewerAlert?
     @Published var hasOpenedCollection = false
@@ -47,6 +74,8 @@ final class ViewerModel: ObservableObject {
 
     init() {
         showsFilmstrip = UserDefaults.standard.object(forKey: "showsFilmstrip") as? Bool ?? true
+        viewerBackground = UserDefaults.standard.string(forKey: "viewerBackground")
+            .flatMap(ViewerBackground.init(rawValue:)) ?? .white
         do {
             let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
             let applicationName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Viewer"

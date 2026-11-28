@@ -37,7 +37,7 @@ struct PhotoDetail: View {
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                Color(nsColor: .textBackgroundColor)
+                model.viewerBackground.color
                 if let photo = model.selectedPhoto {
                     if let decoded {
                         Image(decorative: decoded.image, scale: 1)
@@ -50,6 +50,15 @@ struct PhotoDetail: View {
                     EmptyPhotosView(title: "No photos match this rating", description: "Change the rating filter, or select any thumbnail below to inspect and rate it.", symbol: "line.3.horizontal.decrease.circle")
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .contextMenu {
+                    Picker("Background Color", selection: $model.viewerBackground) {
+                        ForEach(ViewerBackground.allCases, id: \.self) { background in
+                            Text(background.title).tag(background)
+                        }
+                    }
+                }
+                .environment(\.colorScheme, model.viewerBackground.colorScheme)
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(model.selectedPhoto?.name ?? "No matching photo selected")
